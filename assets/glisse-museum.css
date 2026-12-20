@@ -1,0 +1,987 @@
+/* ==========================================================================
+   Musée Sans Murs (无墙美术馆) — Glisse Apple Liquid Glass & Editorial Theme
+   Follows https://github.com/0kzh/glisse/tree/main/skills/glisse
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  /* Glisse Liquid Glass Tokens (--lg-*) */
+  --lg-corner-shape: squircle;
+  --lg-foreground: rgb(246 241 232 / 0.96);
+  --lg-muted: rgb(206 200 187 / 0.72);
+  --lg-fill: #d8b979;
+  --lg-fill-deep: #b8944f;
+  --lg-glass: rgb(14 22 34 / 0.46);
+  --lg-glass-active: rgb(28 42 60 / 0.64);
+  --lg-glass-clear: rgb(16 26 40 / 0.34);
+  --lg-glass-clear-active: rgb(32 46 66 / 0.52);
+  --lg-surface: rgb(12 19 30 / 0.78);
+  --lg-edge: rgb(255 247 228 / 0.16);
+  --lg-drop: rgb(2 6 14 / 0.42);
+  --lg-rim-shine: 0.38;
+  --lg-glass-bend: 1.9;
+  --lg-glass-dispersion: 0.7;
+  --lg-blur: 10px;
+  --lg-saturate: 1.45;
+  --lg-gain: 1.05;
+  --lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Editorial Museum Typography & Palette */
+  --gold: #dfc284;
+  --gold-soft: rgba(223, 194, 132, 0.72);
+  --ink: #f5f0e6;
+  --muted: #b5b0a4;
+  --display-latin: "Bodoni MT", "Didot", "Baskerville", "Palatino Linotype", "Georgia", serif;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: #09111b;
+}
+
+/* Apply Glisse squircle corners wherever supported (Chrome/Edge 139+, Safari 27.3+) */
+:where(.lg-glass, .lg-seg-thumb, dialog, .collection-card, .artwork-thumb, .welcome-orbit figure),
+:where(.lg-glass)::before,
+:where(.lg-glass)::after {
+  corner-shape: var(--lg-corner-shape, squircle);
+}
+
+/* ==========================================================================
+   1. Core Glisse Liquid Glass Surface Material (.lg-glass)
+   ========================================================================== */
+:where(.lg-glass) {
+  position: relative;
+}
+
+.lg-glass {
+  background-color: var(--lg-glass);
+  background-image:
+    var(--lg-rim, none),
+    linear-gradient(180deg, rgb(255 248 232 / 0.085) 0%, rgb(255 248 232 / 0.015) 38%, transparent 100%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  --lg-finish: brightness(var(--lg-gain, 1.05)) saturate(var(--lg-saturate, 1.45));
+  -webkit-backdrop-filter: blur(var(--lg-blur, 10px)) var(--lg-filter, var(--lg-finish));
+  backdrop-filter: blur(var(--lg-blur, 10px)) var(--lg-filter, var(--lg-finish));
+  border: 0 !important;
+  box-shadow:
+    inset 0 0 0 0.5px var(--lg-edge),
+    0 10px 28px -8px var(--lg-drop),
+    0 2px 6px rgb(0 0 0 / 0.2);
+  transition: background-color 220ms var(--lg-ease), box-shadow 240ms var(--lg-ease), color 200ms ease;
+}
+
+.lg-glass[data-rim] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 248 234 / 0.11),
+    0 12px 30px -10px var(--lg-drop),
+    0 2px 8px rgb(0 0 0 / 0.22);
+}
+
+.lg-glass[data-variant="regular"] {
+  --lg-blur: 14px;
+  --lg-glass: rgb(11 18 29 / 0.64);
+  --lg-rim-shine: 0.34;
+}
+
+.lg-glass[data-variant="clear"] {
+  --lg-blur: 8px;
+  background-color: var(--lg-glass-clear);
+  --lg-rim-shine: 0.4;
+}
+
+/* Smooth GPU containment on floating HUD pills */
+.brand.lg-glass,
+.header-tools.lg-glass,
+.artwork-dock.lg-glass,
+.piano-invite.lg-glass,
+.hall-switch.lg-glass,
+.lobby-walk.lg-glass {
+  contain: layout style;
+}
+
+/* Under heavy GPU load (perf-lite), keep translucent rim glass with light blur */
+html.perf-lite .lg-glass {
+  --lg-blur: 4px;
+}
+
+.lg-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 210px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgb(255 246 226 / 0.14),
+    rgb(255 246 226 / 0.04) 48%,
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.lg-glass[data-interactive] {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lg-glass[data-interactive]:hover::after {
+  opacity: 0.78;
+}
+
+.lg-glass[data-interactive]:hover {
+  background-color: var(--lg-glass-active);
+}
+
+.lg-glass[data-interactive][data-variant="clear"]:hover {
+  background-color: var(--lg-glass-clear-active);
+}
+
+.lg-glass[data-interactive][data-pressed]::after {
+  opacity: 1;
+  background: radial-gradient(
+    circle 180px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgb(255 248 232 / 0.26),
+    rgb(255 244 218 / 0.09) 55%,
+    transparent 78%
+  );
+  transition-duration: 0s;
+}
+
+.lg-glass[data-interactive][data-pressed] {
+  background-color: rgb(38 50 68 / 0.68);
+  transition-duration: 0s;
+}
+
+/* High Contrast accessibility fallback (Windows Forced Colors mode) */
+@media (forced-colors: active) {
+  .lg-glass,
+  .lg-glass[data-variant="regular"],
+  .lg-glass[data-variant="clear"] {
+    background-color: Canvas !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: inset 0 0 0 1px CanvasText !important;
+  }
+}
+
+/* ==========================================================================
+   2. Welcome Gate — Nocturnal Chiaroscuro × Liquid Glass Portal
+   ========================================================================== */
+.welcome-screen {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(28, 46, 72, 0.46) 0%, rgba(10, 18, 29, 0.88) 54%, #060b12 100%) !important;
+}
+
+.welcome-night {
+  background:
+    radial-gradient(circle 42vw at 18% 38%, rgba(28, 59, 102, 0.34), transparent 72%),
+    radial-gradient(circle 40vw at 82% 52%, rgba(92, 118, 134, 0.24), transparent 72%),
+    radial-gradient(circle 28vw at 50% 48%, rgba(223, 194, 132, 0.11), transparent 70%) !important;
+}
+
+.welcome-border {
+  inset: clamp(18px, 2.2vw, 34px) !important;
+  border: 1px solid rgba(223, 194, 132, 0.16) !important;
+  border-radius: 20px;
+}
+
+.welcome-meta {
+  top: clamp(28px, 3.2vw, 48px) !important;
+  left: clamp(32px, 3.8vw, 58px) !important;
+  right: clamp(32px, 3.8vw, 58px) !important;
+  font: 500 10px/1.6 var(--sans) !important;
+  letter-spacing: 0.26em !important;
+  color: rgba(235, 224, 200, 0.72) !important;
+}
+
+.welcome-bottom {
+  bottom: clamp(28px, 3.2vw, 48px) !important;
+  left: clamp(32px, 3.8vw, 58px) !important;
+  right: clamp(32px, 3.8vw, 58px) !important;
+  font: 400 11px/1.6 var(--serif) !important;
+  letter-spacing: 0.2em !important;
+  color: rgba(222, 212, 192, 0.66) !important;
+}
+
+.welcome-copy {
+  width: min(620px, 86vw) !important;
+  top: 49% !important;
+}
+
+.welcome-copy .eyebrow {
+  display: inline-block;
+  font: 500 10px/1.5 var(--sans) !important;
+  letter-spacing: 0.3em !important;
+  color: rgba(223, 194, 132, 0.84) !important;
+  margin-bottom: 10px;
+}
+
+.welcome-word {
+  display: block;
+  font: 400 italic clamp(54px, 6.4vw, 98px)/1.05 var(--display-latin) !important;
+  letter-spacing: 0.02em !important;
+  color: #f6ecd7 !important;
+  text-shadow:
+    0 2px 36px rgba(223, 194, 132, 0.28),
+    0 12px 48px rgba(0, 0, 0, 0.55) !important;
+  margin-top: 6px !important;
+  margin-bottom: 10px !important;
+}
+
+.welcome-copy h1 {
+  font: 400 clamp(26px, 2.7vw, 38px)/1.45 var(--serif) !important;
+  letter-spacing: 0.42em !important;
+  padding-left: 0.42em !important;
+  color: #efe3c8 !important;
+  margin: 0 !important;
+}
+
+.welcome-rule {
+  margin: 18px auto 16px !important;
+  gap: 18px !important;
+}
+
+.welcome-rule i {
+  background: linear-gradient(90deg, transparent, rgba(223, 194, 132, 0.45), transparent) !important;
+}
+
+.welcome-rule span {
+  font: 400 12px/1.4 var(--display-latin) !important;
+  letter-spacing: 0.34em !important;
+  color: rgba(223, 194, 132, 0.85) !important;
+}
+
+.welcome-copy p {
+  font: 400 clamp(14px, 1.25vw, 17px)/1.9 var(--serif) !important;
+  letter-spacing: 0.16em !important;
+  color: rgba(242, 236, 224, 0.86) !important;
+  margin: 0 auto !important;
+}
+
+.welcome-enter {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 20px !important;
+  min-width: 248px !important;
+  height: 54px !important;
+  padding: 0 30px !important;
+  margin: 30px auto 18px !important;
+  border-radius: 999px !important;
+  color: #f7ebd2 !important;
+  font: 400 13px/1 var(--serif) !important;
+  letter-spacing: 0.24em !important;
+  --lg-glass-clear: rgb(223 194 132 / 0.14);
+  --lg-glass-clear-active: rgb(223 194 132 / 0.24);
+  --lg-rim-shine: 0.38;
+  --lg-glass-bend: 1.85;
+  --lg-glass-dispersion: 0.72;
+}
+
+.welcome-enter:not(:disabled):hover {
+  color: #fff8ea !important;
+  box-shadow:
+    0 18px 46px -8px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(223, 194, 132, 0.2) !important;
+}
+
+.welcome-enter svg {
+  width: 18px !important;
+  height: 18px !important;
+  stroke-width: 1.5;
+  transition: transform 320ms var(--lg-ease);
+}
+
+.welcome-enter:not(:disabled):hover svg {
+  transform: translateX(4px);
+}
+
+.welcome-copy small {
+  display: block;
+  font: 400 11px/1.6 var(--serif) !important;
+  letter-spacing: 0.26em !important;
+  color: rgba(206, 199, 184, 0.62) !important;
+}
+
+/* Museum Gallery Framing for Welcome Orbit Paintings */
+.welcome-orbit figure {
+  border-radius: 10px !important;
+  padding: 7px !important;
+  background: linear-gradient(155deg, rgba(28, 36, 48, 0.94), rgba(11, 17, 25, 0.96)) !important;
+  border: 1px solid rgba(223, 194, 132, 0.28) !important;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.68),
+    inset 0 0 0 1px rgba(255, 245, 224, 0.08),
+    inset 0 0 0 4px rgba(8, 12, 18, 0.9) !important;
+  transition: transform 600ms var(--lg-ease), border-color 400ms ease, box-shadow 500ms ease !important;
+}
+
+.welcome-orbit figure img {
+  border-radius: 4px;
+}
+
+.welcome-orbit figure figcaption {
+  font-family: var(--display-latin) !important;
+  letter-spacing: 0.16em !important;
+  color: rgba(223, 194, 132, 0.72) !important;
+}
+
+/* ==========================================================================
+   3. Floating Liquid Glass Header — Brand Pill · Segmented Nav · Toolbar
+   ========================================================================== */
+.header {
+  height: auto !important;
+  padding: 20px var(--edge) 0 !important;
+  border-bottom: 0 !important;
+  background: none !important;
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+.brand.lg-glass {
+  height: 50px;
+  padding: 0 20px 0 14px !important;
+  border-radius: 999px !important;
+  gap: 12px !important;
+  white-space: nowrap !important;
+  width: max-content !important;
+  flex-shrink: 0 !important;
+  --lg-rim-shine: 0.26;
+}
+
+.brand strong,
+.brand small {
+  white-space: nowrap !important;
+}
+
+.brand-mark {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(223, 194, 132, 0.22), rgba(223, 194, 132, 0.04));
+  color: var(--gold) !important;
+}
+
+.brand strong {
+  font: 400 15px/1.2 var(--serif) !important;
+  letter-spacing: 0.22em !important;
+  color: var(--ink) !important;
+}
+
+.brand small {
+  font: 500 9px/1.2 var(--sans) !important;
+  letter-spacing: 0.18em !important;
+  color: rgba(223, 194, 132, 0.78) !important;
+  margin-top: 2px;
+}
+
+/* Glisse SegmentedControl Capsule for Main Navigation */
+.main-nav.lg-glass {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px !important;
+  padding: 4px !important;
+  height: 46px;
+  border-radius: 999px !important;
+  --lg-rim-shine: 0.28;
+  --lg-glass-bend: 1.6;
+}
+
+.lg-seg-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 248, 232, 0.18), rgba(223, 194, 132, 0.11));
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 250, 238, 0.34),
+    0 2px 10px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 380ms var(--lg-ease), width 380ms var(--lg-ease), opacity 220ms ease;
+  z-index: 0;
+}
+
+.main-nav .nav-item {
+  position: relative;
+  z-index: 1;
+  padding: 0 18px !important;
+  height: 38px !important;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  font: 400 13px/1 var(--serif) !important;
+  letter-spacing: 0.12em !important;
+  color: rgba(235, 230, 218, 0.72) !important;
+  transition: color 220ms ease !important;
+}
+
+.main-nav .nav-item:hover,
+.main-nav .nav-item.active {
+  color: #fff9ec !important;
+}
+
+.main-nav .nav-item sup {
+  font-family: var(--display-latin);
+  font-size: 10px;
+  color: var(--gold);
+  margin-left: 2px;
+}
+
+.main-nav .nav-dot {
+  display: none !important;
+}
+
+/* Unified Glisse Toolbar Capsule for Header Tools (never double-wrapped) */
+.header-tools.lg-glass {
+  height: 46px;
+  padding: 0 8px 0 18px !important;
+  border-radius: 999px !important;
+  gap: 4px !important;
+  --lg-rim-shine: 0.26;
+}
+
+.header-tools .edition {
+  font: 400 10px/1 var(--serif) !important;
+  letter-spacing: 0.18em !important;
+  color: rgba(223, 194, 132, 0.78) !important;
+  padding-right: 10px;
+  border-right: 1px solid rgba(255, 245, 224, 0.14);
+  margin-right: 4px;
+}
+
+.header-tools .icon-button {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  color: var(--lg-foreground) !important;
+  background: transparent !important;
+  transition: background-color 180ms ease, color 180ms ease !important;
+}
+
+.header-tools .icon-button:hover {
+  background: rgba(255, 248, 232, 0.12) !important;
+  color: var(--gold) !important;
+}
+
+/* ==========================================================================
+   4. Gallery Hero Typography & Filled Primary Action Button
+   ========================================================================== */
+.hero {
+  top: 23% !important;
+  max-width: 520px;
+}
+
+.hero-eyebrow {
+  font: 500 10px/1.5 var(--sans) !important;
+  letter-spacing: 0.26em !important;
+  color: var(--gold) !important;
+}
+
+.hero h1 {
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+  font-size: clamp(40px, 4.1vw, 66px) !important;
+  line-height: 1.32 !important;
+  letter-spacing: 0.08em !important;
+  color: #faf5eb !important;
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.55) !important;
+}
+
+.hero h1 .gold {
+  color: var(--gold) !important;
+}
+
+.hero-english {
+  font: italic 400 clamp(16px, 1.35vw, 20px)/1.5 var(--display-latin) !important;
+  letter-spacing: 0.04em !important;
+  color: rgba(235, 224, 200, 0.8) !important;
+  margin-top: 8px !important;
+}
+
+.hero-description {
+  font: 400 14px/1.95 var(--serif) !important;
+  letter-spacing: 0.06em !important;
+  color: rgba(236, 231, 220, 0.84) !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* Glisse Filled Primary Action Button (--lg-fill champagne gold) */
+.primary-button {
+  height: 46px !important;
+  padding: 0 26px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: linear-gradient(160deg, #e7cb8f 0%, var(--lg-fill) 52%, #c4a059 100%) !important;
+  color: #121720 !important;
+  font: 600 13px/1 var(--serif) !important;
+  letter-spacing: 0.18em !important;
+  gap: 18px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.6),
+    0 12px 32px -6px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(216, 185, 121, 0.22) !important;
+  transition: filter 220ms ease, box-shadow 260ms var(--lg-ease) !important;
+}
+
+.primary-button:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.72),
+    0 16px 38px -6px rgba(0, 0, 0, 0.58),
+    0 0 32px rgba(216, 185, 121, 0.34) !important;
+}
+
+.primary-button svg {
+  stroke: currentColor;
+}
+
+.hero-footnote {
+  font: 400 12px/1.6 var(--serif) !important;
+  letter-spacing: 0.18em !important;
+  color: rgba(226, 219, 204, 0.74) !important;
+}
+
+.room-label small {
+  letter-spacing: 0.28em !important;
+  color: rgba(223, 194, 132, 0.78) !important;
+}
+
+.room-label span {
+  font-family: var(--serif) !important;
+  letter-spacing: 0.28em !important;
+  color: rgba(244, 238, 226, 0.85) !important;
+}
+
+/* ==========================================================================
+   5. Floating Bottom Dock & Music Invites (Glisse TabBar & Action Pills)
+   ========================================================================== */
+.artwork-dock.lg-glass {
+  padding: 8px 14px !important;
+  border-radius: 22px !important;
+  gap: 8px !important;
+  --lg-rim-shine: 0.26;
+  --lg-glass-bend: 1.45;
+}
+
+.artwork-thumb {
+  border-radius: 10px !important;
+  overflow: hidden;
+  border: 1px solid rgba(255, 245, 224, 0.14) !important;
+  transition: transform 280ms var(--lg-ease), border-color 220ms ease, box-shadow 260ms ease !important;
+}
+
+.artwork-thumb:hover {
+  transform: translateY(-4px) scale(1.04) !important;
+  border-color: rgba(223, 194, 132, 0.65) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.artwork-thumb.active {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 1.5px rgba(223, 194, 132, 0.5), 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+.footer-invites {
+  display: flex;
+  gap: 10px;
+}
+
+.piano-invite.lg-glass {
+  padding: 10px 18px 10px 14px !important;
+  border-radius: 999px !important;
+  gap: 12px !important;
+  color: var(--lg-foreground) !important;
+  font: 400 12px/1.25 var(--serif) !important;
+  letter-spacing: 0.1em !important;
+  white-space: nowrap !important;
+  --lg-rim-shine: 0.26;
+}
+
+.piano-invite.lg-glass .piano-icon {
+  background: transparent !important;
+  border: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.piano-invite small {
+  font-family: var(--sans) !important;
+  font-size: 9px !important;
+  letter-spacing: 0.16em !important;
+  color: rgba(223, 194, 132, 0.78) !important;
+}
+
+/* Hall Switcher & Walk-in-Lobby Pill (Unified Glisse Liquid Glass) */
+.hall-switch.lg-glass {
+  bottom: 108px !important;
+  height: 42px !important;
+  padding: 4px 6px 4px 14px !important;
+  border-radius: 999px !important;
+  --lg-rim-shine: 0.26;
+}
+
+.hall-switch.lg-glass button {
+  min-height: 32px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-family: var(--serif) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.12em !important;
+  white-space: nowrap !important;
+}
+
+.lobby-walk.glass-button.lg-glass {
+  bottom: 108px !important;
+  right: var(--edge) !important;
+  height: 42px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  font-family: var(--serif) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.1em !important;
+  color: var(--lg-foreground) !important;
+  white-space: nowrap !important;
+  --lg-rim-shine: 0.28;
+}
+
+/* ==========================================================================
+   6. Floating Regular Liquid Glass Cards (Preview, Discovery, World HUD)
+   ========================================================================== */
+.preview-panel.lg-glass {
+  position: fixed !important;
+  width: min(350px, calc(100vw - 48px)) !important;
+  top: 18% !important;
+  bottom: auto !important;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  padding: 26px 26px 22px !important;
+  border-radius: 26px !important;
+  pointer-events: auto !important;
+  --lg-blur: 18px;
+  --lg-glass: rgb(11 18 28 / 0.62);
+  --lg-rim-shine: 0.34;
+  --lg-glass-bend: 1.5;
+}
+
+.preview-panel h2 {
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.08em !important;
+  color: #faf4e8 !important;
+}
+
+.preview-panel p {
+  font-family: var(--serif) !important;
+  line-height: 1.85 !important;
+  color: rgba(236, 231, 220, 0.88) !important;
+}
+
+.discovery-panel.lg-glass {
+  width: 244px !important;
+  padding: 20px 20px 18px !important;
+  border-radius: 24px !important;
+  --lg-blur: 18px;
+  --lg-glass: rgb(10 17 27 / 0.62);
+  --lg-rim-shine: 0.24;
+}
+
+.discovery-panel .discovery-heading span {
+  font-family: var(--serif) !important;
+  letter-spacing: 0.18em !important;
+  color: var(--gold) !important;
+}
+
+#world-controls .glass-button.lg-glass,
+#world-controls .glass-icon.lg-glass {
+  height: 44px !important;
+  border-radius: 999px !important;
+  padding: 0 20px !important;
+  font-family: var(--serif) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.12em !important;
+  color: var(--lg-foreground) !important;
+  --lg-rim-shine: 0.28;
+}
+
+#world-controls .glass-icon.lg-glass {
+  width: 44px !important;
+  padding: 0 !important;
+}
+
+#back-button.lg-glass,
+#explore-exit.lg-glass,
+#zen-exit.lg-glass {
+  top: 86px !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  color: var(--lg-foreground) !important;
+  font-family: var(--serif) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.12em !important;
+  --lg-rim-shine: 0.26;
+}
+
+.world-title h1 {
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.12em !important;
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.6) !important;
+}
+
+.world-title p {
+  font-family: var(--display-latin) !important;
+  font-style: italic;
+}
+
+.world-poem span {
+  font-family: var(--serif) !important;
+  line-height: 1.9 !important;
+  letter-spacing: 0.1em !important;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65);
+}
+
+.global-player.lg-glass {
+  top: 84px !important;
+  border-radius: 20px !important;
+  padding: 10px 14px !important;
+  --lg-blur: 20px;
+}
+
+.piano-panel.lg-glass {
+  border-radius: 28px 28px 0 0 !important;
+  --lg-blur: 26px;
+  --lg-glass: rgb(10 16 25 / 0.82);
+}
+
+.piano-heading h2 {
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.12em !important;
+}
+
+.small-button {
+  height: 36px;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 245, 224, 0.16) !important;
+  background: rgba(255, 248, 232, 0.08) !important;
+  color: var(--lg-foreground) !important;
+  font-family: var(--serif) !important;
+  letter-spacing: 0.1em !important;
+  transition: background-color 200ms ease, border-color 200ms ease !important;
+}
+
+.small-button:hover {
+  background: rgba(255, 248, 232, 0.16) !important;
+  border-color: rgba(223, 194, 132, 0.44) !important;
+}
+
+.hover-label.lg-glass,
+.toast.lg-glass {
+  border-radius: 999px !important;
+  padding: 9px 18px !important;
+  font-family: var(--serif) !important;
+  letter-spacing: 0.1em !important;
+  --lg-blur: 18px;
+}
+
+/* ==========================================================================
+   7. Glisse Liquid Glass Modals & Dialogs (Collection, About, Music, Detail)
+   ========================================================================== */
+dialog::backdrop {
+  background: rgba(4, 9, 16, 0.66) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+dialog.lg-glass {
+  border-radius: 28px !important;
+  background-color: var(--lg-surface) !important;
+  --lg-blur: 16px;
+  --lg-rim-shine: 0.3;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.34) !important;
+}
+
+.collection-dialog h2,
+.about-dialog h2,
+.piano-suggest-dialog h2,
+.keymap-dialog h2 {
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.1em !important;
+  color: #faf4e8 !important;
+}
+
+.collection-card {
+  border-radius: 18px !important;
+  overflow: hidden;
+  background: rgba(255, 248, 232, 0.04) !important;
+  border: 1px solid rgba(255, 245, 224, 0.1) !important;
+  transition: transform 320ms var(--lg-ease), border-color 240ms ease, background-color 240ms ease, box-shadow 320ms ease !important;
+}
+
+.collection-card:hover {
+  transform: translateY(-4px) !important;
+  background: rgba(255, 248, 232, 0.085) !important;
+  border-color: rgba(223, 194, 132, 0.48) !important;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+}
+
+.collection-card .immersive-badge {
+  border-radius: 999px !important;
+  background: rgba(12, 19, 29, 0.72) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(223, 194, 132, 0.4) !important;
+  color: var(--gold) !important;
+  letter-spacing: 0.12em !important;
+}
+
+.about-dialog p {
+  font-family: var(--serif) !important;
+  line-height: 1.95 !important;
+  color: rgba(238, 232, 220, 0.86) !important;
+}
+
+.loader {
+  background: radial-gradient(circle at 50% 48%, #132033 0%, #09101a 68%, #050910 100%) !important;
+}
+
+.loader h2 {
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.22em !important;
+}
+
+/* Responsive polish for split-pane & narrow viewports (e.g. 649x706) */
+@media (max-width: 1200px) {
+  .header-tools .edition {
+    display: none !important;
+  }
+  .header-tools.lg-glass {
+    padding: 0 6px !important;
+  }
+  .piano-invite.lg-glass {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .header {
+    padding: 14px 16px 0 !important;
+    gap: 8px;
+  }
+  .brand.lg-glass {
+    height: 44px;
+    padding: 0 16px 0 10px !important;
+  }
+  .brand strong {
+    font-size: 14px !important;
+    letter-spacing: 0.16em !important;
+  }
+  .brand small {
+    font-size: 8px !important;
+    letter-spacing: 0.12em !important;
+  }
+  .main-nav.lg-glass {
+    height: 42px;
+    padding: 3px !important;
+  }
+  .main-nav .nav-item {
+    height: 34px !important;
+    padding: 0 14px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.08em !important;
+  }
+}
+
+@media (max-width: 759px) {
+  .main-nav.lg-glass {
+    position: fixed !important;
+    top: 70px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: max-content !important;
+    max-width: calc(100vw - 24px) !important;
+    justify-content: center !important;
+    z-index: 22 !important;
+  }
+  .hero {
+    top: 138px !important;
+  }
+  #back-button.lg-glass,
+  #explore-exit.lg-glass {
+    top: 124px !important;
+    left: 16px !important;
+  }
+  .preview-panel.lg-glass {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 94px !important;
+    left: 16px !important;
+    right: 16px !important;
+    width: auto !important;
+    max-height: calc(100vh - 230px) !important;
+    padding: 20px 20px 18px !important;
+    border-radius: 24px !important;
+    pointer-events: auto !important;
+    z-index: 24 !important;
+  }
+  .preview-panel.lg-glass .work-meta {
+    position: static !important;
+    margin-top: 6px !important;
+  }
+  .gallery-footer {
+    bottom: 16px !important;
+  }
+  .hall-switch.lg-glass {
+    left: 16px !important;
+    transform: none !important;
+    bottom: 92px !important;
+    height: 40px !important;
+    padding: 4px !important;
+  }
+  .piano-invite.lg-glass {
+    position: fixed !important;
+    bottom: 90px !important;
+    right: 16px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .piano-invite.phonograph-invite.lg-glass {
+    right: 68px !important;
+  }
+  .lobby-walk.glass-button.lg-glass {
+    bottom: 146px !important;
+    right: 16px !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    font-size: 11px !important;
+  }
+}
